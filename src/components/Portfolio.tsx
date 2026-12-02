@@ -1,221 +1,261 @@
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { Images } from "../assets/images";
-import { ProjectCategories, isBigScreen } from "../types/Screens";
 
-type Project = {
-  title: string;
-  img: string;
-  description?: string;
-  url?: string;
+type ProjectLink = {
+  label: string;
+  href: string;
 };
 
-const featuredProjects: Project[] = [
+type FeaturedProject = {
+  title: string;
+  tagline: string;
+  description: string;
+  role: string;
+  tech: string[];
+  img: string;
+  links: ProjectLink[];
+};
+
+type ArchiveItem = {
+  title: string;
+  note?: string;
+  href?: string;
+  linkLabel?: string;
+};
+
+const featuredProjects: FeaturedProject[] = [
   {
     title: "InvoicePal",
-    img: Images.invoicePal,
-    url: "https://getinvoicepal.com",
+    tagline: "AI invoicing assistant for freelancers and teams",
     description:
-      "Mobile-first invoicing for freelancers and small businesses. Describe the work in plain language to draft quotes, invoices, and receipts on one document model. Built with Expo, FastAPI, and Supabase.",
+      "InvoicePal turns a short prompt or an existing client into a polished invoice, sends it with a payment link, tracks payment, and follows up automatically. Quotes, invoices and receipts stay on one document model, with a dashboard for clients, recurring invoices and team access. It is in public beta on web and iOS, and free during the waitlist.",
+    role: "Founder and builder",
+    tech: ["Expo", "FastAPI", "Supabase"],
+    img: Images.invoicePal,
+    links: [{ label: "Visit site", href: "https://getinvoicepal.com" }],
   },
   {
     title: "PitchBook NG",
+    tagline:
+      "Book football pitches in Abuja with live availability, payments, and QR tickets",
+    description:
+      "Players in Abuja and across Nigeria use PitchBook NG to find a pitch, check real-time availability, and book a session in the app. Payment happens in the app, and each booking is a QR ticket. The player app is live on the App Store, and Google Play is listed as coming soon.",
+    role: "Lead engineer",
+    tech: ["Expo", "React Native", "Flutterwave", "Supabase"],
     img: Images.pitchBook,
-    url: "https://pitchbookng.com",
-    description:
-      "Marketplace for discovering nearby football pitches, checking real-time availability, booking sessions, and managing QR tickets. Flutterwave payments on Supabase Postgres.",
+    links: [
+      { label: "Visit site", href: "https://pitchbookng.com" },
+      {
+        label: "App Store",
+        href: "https://apps.apple.com/ng/app/pitchbook-ng/id6757698794",
+      },
+    ],
   },
   {
-    title: "PitchBook NG - Org",
+    title: "PitchBook NG for pitch owners",
+    tagline: "Manage slots, bookings, and payouts for football pitches",
+    description:
+      "Pitch owners get a companion app and web portal to run the venue. They onboard a facility, set pricing and availability, and manage bookings and staff. Tickets are scanned at the gate, and earnings are tracked with ledger-based payouts.",
+    role: "Lead engineer",
+    tech: ["Expo", "React Native", "Supabase"],
     img: Images.pitchBookOrg,
-    url: "https://org.pitchbookng.com",
-    description:
-      "Venue operations for pitch owners: onboard facilities, set pricing and availability, manage staff, scan QR tickets, and track earnings with ledger-based payouts.",
+    links: [{ label: "Visit site", href: "https://org.pitchbookng.com" }],
   },
   {
-    title: "SatoMen Investment",
-    img: Images.satoMen,
-    url: "https://satomeninvestmentsa.com",
+    title: "Nadir",
+    tagline: "Online volunteering platform for people and organisations in Nigeria",
     description:
-      "Company website for a Lagos maritime and oil-and-gas operator covering ship management, bunkering, and industrial services.",
+      "Nadir matches volunteers with organisations so people can gain experience, grow their network and skills, and organisations can bring in extra capacity. The live site includes sign-up, a dashboard and pricing, and describes a rebrand from Jagora to Nadir.",
+    role: "Full-stack developer on a team",
+    tech: ["Next.js"],
+    img: Images.nadir,
+    links: [{ label: "Visit site", href: "https://nadirovp.org" }],
+  },
+  {
+    title: "Satomen Investment SA",
+    tagline: "Company website for a petroleum supply and logistics operator",
+    description:
+      "A marketing site for Satomen Investment SA, incorporated in 2023 and based in Malabo, Equatorial Guinea. The company offers end-to-end petroleum supply and logistics across marine, road and terminal operations. The public site covers About, Services, Projects, the team, and contact.",
+    role: "Designed and built the site",
+    tech: ["Vite", "React"],
+    img: Images.satoMen,
+    links: [
+      { label: "Visit site", href: "https://www.satomeninvestmentsa.net" },
+    ],
   },
 ];
 
-const projects: Record<Exclude<ProjectCategories, ProjectCategories.all>, Project[]> = {
-  web: [
-    { title: "The Carbon Group", img: Images.theCarbonGroup },
-    {
-      title: "Nadir OVP",
-      img: Images.nadir,
-      description: "A web app for an online volunteering platform",
-      url: "https://nadirovp.org",
-    },
-    {
-      title: "I-Cart",
-      img: Images.iCart,
-      description: "A dashboard for an online food ordering business",
-      url: "https://geticart.com",
-    },
-    {
-      title: "Gas-Zone Limited",
-      img: Images.gasZone,
-      description: "A simple landing page for an oil and gas company",
-      url: "https://gas-zone.com",
-    },
-    { title: "School Profile", img: Images.schoolProfile },
-  ],
-  mobile: [
-    { title: "Pami Factura", img: Images.mobile },
-    { title: "AMD Facility Management", img: Images.mobile },
-    { title: "My Scholar", img: Images.mobile },
-    { title: "PumpyFix Mobile", img: Images.mobile },
-    { title: "Kroo", img: Images.mobile },
-  ],
-  backend: [
-    {
-      title: "The Carbon group Server",
-      img: Images.server,
-      description:
-        "Backend for The Carbon Group marketplace. Interacts with a smart contract and is built with Node.js, Express, and MongoDB.",
-      url: "https://github.com/yusufdimari/pumpyfix-server",
-    },
-    {
-      title: "My Scholar Server",
-      img: Images.server,
-      description:
-        "Backend for the My Scholar mobile application, built with Node.js, Express, and MongoDB.",
-      url: "https://github.com/yusufdimari/My_Scholar_Project/tree/beta/Server",
-    },
-    {
-      title: "PumpyFix Server",
-      img: Images.server,
-      description:
-        "Backend for a handyman mobile application, built with Node.js, Express, and MongoDB.",
-      url: "https://github.com/yusufdimari/pumpyfix-server",
-    },
-  ],
-};
-
-const categoryKeys = Object.keys(projects) as Array<
-  Exclude<ProjectCategories, ProjectCategories.all>
->;
+const earlierWork: { group: string; items: ArchiveItem[] }[] = [
+  {
+    group: "Web",
+    items: [
+      {
+        title: "I-Cart",
+        note: "A dashboard for an online food ordering business.",
+        href: "https://geticart.com",
+        linkLabel: "Visit site",
+      },
+      {
+        title: "Gas-Zone Limited",
+        note: "A simple landing page for an oil and gas company.",
+      },
+      { title: "The Carbon Group" },
+      {
+        title: "School Profile",
+        note: "A web app for managing and displaying school profiles.",
+        href: "https://github.com/yusufdimari/SchoolProfile",
+        linkLabel: "GitHub",
+      },
+    ],
+  },
+  {
+    group: "Mobile",
+    items: [
+      { title: "Pami Factura" },
+      { title: "AMD Facility Management" },
+      { title: "My Scholar" },
+      { title: "PumpyFix Mobile" },
+      { title: "Kroo" },
+    ],
+  },
+  {
+    group: "Backend",
+    items: [
+      {
+        title: "The Carbon Group server",
+        note: "Backend for The Carbon Group marketplace. Interacts with a smart contract and is built with Node.js, Express, and MongoDB.",
+      },
+      {
+        title: "My Scholar server",
+        note: "Backend for the My Scholar mobile application, built with Node.js, Express, and MongoDB.",
+      },
+      {
+        title: "PumpyFix server",
+        note: "Backend for a handyman mobile application, built with Node.js, Express, and MongoDB.",
+        href: "https://github.com/yusufdimari/pumpyfix-server",
+        linkLabel: "GitHub",
+      },
+    ],
+  },
+];
 
 export const Portfolio = () => {
-  const [active, setActive] = useState<ProjectCategories>(
-    ProjectCategories.all
-  );
-  const allProjects = Object.values(projects).flat();
-  const displayedProjects =
-    active === ProjectCategories.all ? allProjects : projects[active];
-
   return (
-    <section className="xl:h-[600px] xl:overflow-y-scroll xl:max-h-[600px] pr-1">
-      <p className="font-bold text-2xl mb-5">My Portfolio</p>
+    <section>
+      <h2 className="font-bold text-2xl mb-5">My Portfolio</h2>
 
-      <p className="font-bold text-lg mb-4">Featured</p>
-      <ul className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8 mb-8">
+      <h3 className="font-bold text-lg mb-4">Featured</h3>
+      <ul className="flex flex-col gap-6 mb-10">
         {featuredProjects.map((project, index) => (
-          <ProjectCard
-            key={project.title}
-            project={project}
-            featured
-            stagger={index}
-          />
-        ))}
-      </ul>
-
-      <p className="font-bold text-lg mb-4">
-        {active === ProjectCategories.all ? "Earlier work" : "Projects"}
-      </p>
-      <ul className="hidden md:flex gap-10 mb-5">
-        <li
-          onClick={() => setActive(ProjectCategories.all)}
-          className={`capitalize cursor-pointer hover:text-gold-2 transition-colors duration-200 ${
-            active === ProjectCategories.all ? "font-bold text-gold-2" : ""
-          }`}
-        >
-          All{isBigScreen ? " Projects" : ""}
-        </li>
-        {categoryKeys.map((category) => (
           <li
-            key={category}
-            onClick={() => setActive(category)}
-            className={`capitalize cursor-pointer hover:text-gold-2 transition-colors duration-200 ${
-              active === category ? "font-bold text-gold-2" : ""
-            }`}
+            key={project.title}
+            className="stagger-item"
+            style={{ "--stagger": index } as CSSProperties}
           >
-            {category} Projects
+            <FeaturedCard project={project} />
           </li>
         ))}
       </ul>
-      <ul
-        key={active}
-        className="portfolio-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-10"
-      >
-        {displayedProjects.map((project, index) => (
-          <ProjectCard
-            key={project.title}
-            project={project}
-            stagger={index}
-          />
+
+      <h3 className="font-bold text-lg mb-4">Earlier work</h3>
+      <div className="flex flex-col gap-6">
+        {earlierWork.map((group) => (
+          <div key={group.group}>
+            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-2">
+              {group.group}
+            </p>
+            {group.group === "Mobile" ? (
+              <ul className="flex flex-wrap gap-2">
+                {group.items.map((item) => (
+                  <li
+                    key={item.title}
+                    className="text-sm border border-black-1/15 rounded-full px-3 py-1 bg-white"
+                  >
+                    {item.title}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="border-t border-black-1/10">
+                {group.items.map((item) => (
+                  <li
+                    key={item.title}
+                    className="border-b border-black-1/10 py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4"
+                  >
+                    <div>
+                      <p className="font-semibold text-sm">{item.title}</p>
+                      {item.note && (
+                        <p className="text-sm text-neutral-700">{item.note}</p>
+                      )}
+                    </div>
+                    {item.href && (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm font-medium text-amber-800 underline underline-offset-2 shrink-0 hover:text-amber-950"
+                      >
+                        {item.linkLabel}
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   );
 };
 
-function ProjectCard({
-  project,
-  featured = false,
-  stagger = 0,
-}: {
-  project: Project;
-  featured?: boolean;
-  stagger?: number;
-}) {
-  const content = (
-    <>
-      <div
-        className={`relative group project-card ${
-          featured ? "featured-card" : ""
-        }`}
-      >
-        <img
-          src={project.img}
-          alt={project.title}
-          className="rounded-3xl cursor-pointer w-full h-48 object-cover"
-        />
-        {project.description && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 ease-in-out bg-black bg-opacity-80 text-white group-hover:opacity-100 rounded-3xl">
-            <p className="text-center text-white p-2">{project.description}</p>
-          </div>
-        )}
-      </div>
-      <p className="text-center font-bold text-md cursor-pointer mt-2">
-        {project.title}
-      </p>
-    </>
-  );
-
-  const className = "stagger-item";
-  const style = { "--stagger": stagger } as CSSProperties;
-
-  if (project.url) {
-    return (
-      <a
-        href={project.url}
-        target="_blank"
-        rel="noreferrer"
-        className={`cursor-pointer ${className}`}
-        style={style}
-      >
-        {content}
-      </a>
-    );
-  }
-
+function FeaturedCard({ project }: { project: FeaturedProject }) {
   return (
-    <div className={className} style={style}>
-      {content}
-    </div>
+    <article className="bg-white rounded-3xl border border-black-1 overflow-hidden md:flex md:items-center">
+      <img
+        src={project.img}
+        alt={`${project.title} homepage`}
+        className="w-full h-auto md:w-[46%] md:shrink-0"
+      />
+      <div className="p-4 sm:p-5 flex flex-col gap-3 md:flex-1 md:min-w-0">
+        <div>
+          <h4 className="font-bold text-xl leading-tight">{project.title}</h4>
+          <p className="text-sm font-medium text-neutral-700 mt-1">
+            {project.tagline}
+          </p>
+        </div>
+        <p className="text-sm text-neutral-800">{project.description}</p>
+        <p className="text-sm font-medium text-neutral-800">
+          Role · {project.role}
+        </p>
+        <ul className="flex flex-wrap gap-2">
+          {project.tech.map((tag) => (
+            <li
+              key={tag}
+              className="inline-flex items-center bg-black-1 text-gold text-xs rounded-full px-2.5 py-1"
+            >
+              {tag}
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2 pt-1">
+          {project.links.map((link, index) => (
+            <a
+              key={link.href}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              className={`inline-flex items-center justify-center min-h-[44px] px-4 rounded-full text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${
+                index === 0
+                  ? "bg-black-1 text-gold hover:opacity-90"
+                  : "border border-black-1 text-black-1 hover:bg-black-1 hover:text-gold"
+              }`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </article>
   );
 }
